@@ -1,0 +1,133 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useAppStore } from '@/store/useAppStore';
+import { sprechenTeil3 } from '@/data/redemittel';
+import { Flashcard } from '@/components/features/Flashcard';
+import { ArrowLeftIcon, CheckCircleIcon, FlashcardIcon } from '@/components/ui/icons';
+import { cn } from '@/lib/utils';
+
+export default function SprechenTeil3() {
+  const { showTranslations, redemittelMastered, markRedemittelMastered } = useAppStore();
+  const [currentCardIdx, setCurrentCardIdx] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const handleNext = () => {
+    if (currentCardIdx < sprechenTeil3.length - 1) {
+      setCurrentCardIdx((i) => i + 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentCardIdx > 0) {
+      setCurrentCardIdx((i) => i - 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const currentRedemittel = sprechenTeil3[currentCardIdx];
+  const isMastered = redemittelMastered.includes(currentRedemittel?.id || '');
+
+  const toggleMastered = () => {
+    if (currentRedemittel) {
+      markRedemittelMastered(currentRedemittel.id);
+    }
+  };
+
+  const speak = (text: string) => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'de-DE';
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+      <Link
+        href="/sprechen"
+        className="flex items-center space-x-1.5 text-muted hover:text-foreground text-xs md:text-sm font-semibold mb-6 transition-all"
+      >
+        <ArrowLeftIcon className="h-4 w-4" />
+        <span>Zurück zu Sprechen</span>
+      </Link>
+
+      <div className="mb-8 border-b border-border/10 pb-6">
+        <h1 className="text-xl md:text-2xl font-extrabold text-foreground tracking-tight">
+          Sprechen Teil 3 — Feedback & Fragen
+        </h1>
+        <p className="text-muted text-xs md:text-sm mt-0.5">
+          Gib strukturiertes Feedback und stelle gezielte Fragen zu Präsentationen.
+        </p>
+      </div>
+
+      <div className="flex flex-col items-center justify-center">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-muted mb-4 flex items-center">
+          <FlashcardIcon className="h-4 w-4 mr-1.5 text-primary" />
+          Redemittel Flashcards ({currentCardIdx + 1} / {sprechenTeil3.length})
+        </h2>
+
+        {currentRedemittel && (
+          <Flashcard
+            front={
+              <div className="flex flex-col items-center justify-center p-6">
+                <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
+                  Deutsch
+                </span>
+                <p className="text-lg md:text-xl font-bold text-foreground max-w-md leading-relaxed">
+                  {currentRedemittel.de}
+                </p>
+              </div>
+            }
+            back={
+              <div className="flex flex-col items-center justify-center p-6">
+                <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
+                  Indonesisch
+                </span>
+                <p className="text-base md:text-lg text-foreground max-w-md leading-relaxed">
+                  {currentRedemittel.id_translation}
+                </p>
+              </div>
+            }
+            isFlipped={isFlipped}
+            onFlip={() => setIsFlipped((f) => !f)}
+            onSpeakFront={() => speak(currentRedemittel.de)}
+            className="mb-6"
+          />
+        )}
+
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={handlePrev}
+            disabled={currentCardIdx === 0}
+            className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
+          >
+            Zurück
+          </button>
+          <button
+            onClick={toggleMastered}
+            className={cn(
+              'px-4 py-2 border text-xs md:text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5',
+              isMastered
+                ? 'bg-primary/10 text-primary border-primary/20'
+                : 'border-border bg-surface text-muted hover:text-primary hover:border-primary/20'
+            )}
+          >
+            <CheckCircleIcon className="h-4.5 w-4.5" />
+            <span>{isMastered ? 'Gelernt' : 'Als gelernt markieren'}</span>
+          </button>
+          <button
+            onClick={handleNext}
+            disabled={currentCardIdx === sprechenTeil3.length - 1}
+            className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
+          >
+            Weiter
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

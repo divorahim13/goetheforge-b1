@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GoetheForge B1 — Goethe/OSD Zertifikat B1 Vorbereitung
+
+An interactive web application for German B1 exam preparation (Goethe/OSD Zertifikat B1 — Sprechen & Schreiben).
+
+## Features
+
+- **67 Themes** with pro/contra arguments (Deutsch/Indonesia)
+- **Presentation Builder** — interactive 5-slide practice tool for Sprechen Teil 2
+- **Spaced Repetition Engine** — SM-2 algorithm based review system
+- **Flashcard System** — with flip animations and keyboard shortcuts
+- **Vocabulary Trainer** — article-color-coded (der/die/das)
+- **Redemittel Master List** — searchable, grouped by function
+- **Quiz Mode** — exercises derived from content
+- **Voice Recorder** — practice speaking with in-browser recording
+- **Progress Tracking** — per-module completion with streak tracking
+- **Dark Mode** — full dark theme support
+- **Mobile-First** — responsive design for iPad/phone study
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript)
+- **Styling:** Tailwind CSS v4
+- **State:** React hooks + Zustand (with localStorage persistence)
+- **Icons:** Custom hand-crafted SVG icons
+- **Data:** Statically typed TypeScript data files (no backend)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Install dependencies
+npm install
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Content Source
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All content is transcribed from `MASTER_VOLLSTANDIG_B1_DIVO.md` into typed TypeScript data files in `src/data/`:
 
-## Learn More
+- `types.ts` — TypeScript interfaces for the domain model
+- `themes.ts` — 67 themes with Vorteile/Nachteile arguments
+- `redemittel.ts` — Complete Redemittel for Sprechen & Schreiben
+- `vocabulary.ts` — Thematic vocabulary (7 categories)
+- `connectors.ts` — Konnektoren & Ubergange
+- `scenarios.ts` — Planning scenarios, presentation topics, letter topics
+- `presentation-template.ts` — Example presentation template
 
-To learn more about Next.js, take a look at the following resources:
+## Design System
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Background:** `#F5F3EE` (warm off-white paper)
+- **Primary:** `#1D9E75` (green)
+- **Article Colors:**
+  - `der` (maskulin) → `#185FA5` (blue)
+  - `die` (feminin) → `#993556` (red)
+  - `das` (neutrum) → `#3B6D11` (green)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Spaced Repetition
 
-## Deploy on Vercel
+Based on the SM-2 algorithm (like Anki):
+- Review intervals: +1 → +3 → +7 → +14 → +30 days
+- Self-rating: Again / Hard / Good / Easy
+- Ease factor adjustment per item
+- All state persisted in localStorage
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── page.tsx           # Dashboard
+│   ├── themen/            # Themes Explorer
+│   ├── sprechen/          # Speaking module
+│   ├── schreiben/         # Writing module
+│   ├── wortschatz/        # Vocabulary trainer
+│   ├── redemittel/        # Redemittel master list
+│   └── review/            # Spaced repetition session
+├── components/
+│   ├── ui/               # Custom icons, base UI
+│   ├── layout/           # Navbar, Footer, ThemeProvider
+│   └── features/         # Flashcard, Timer, VoiceRecorder, etc.
+├── data/                  # Typed content data files
+├── hooks/                 # Custom React hooks
+├── lib/                   # Utilities
+└── store/                 # Zustand stores
+```
+
+## License
+
+Private — built for Divo Khairul Rahim Tarjono's B1 exam preparation.

@@ -8,6 +8,7 @@ import { RedemittelCard } from '@/components/features/RedemittelCard';
 import { SearchBar } from '@/components/features/SearchBar';
 import { cn } from '@/lib/utils';
 import { FilterIcon } from '@/components/ui/icons';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function RedemittelMasterList() {
   const { redemittelMastered, markRedemittelMastered } = useAppStore();
@@ -55,7 +56,12 @@ export default function RedemittelMasterList() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-5xl mx-auto px-4 py-8"
+    >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
@@ -69,9 +75,9 @@ export default function RedemittelMasterList() {
         <SearchBar value={search} onChange={setSearch} placeholder="Redemittel suchen..." />
       </div>
 
-      {/* Section filter */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-4 mb-6 border-b border-border/10 scrollbar-none">
-        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2 flex-shrink-0">
+      {/* Section filter - Wrapped to prevent cut-off elements on desktop/mobile */}
+      <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-border/10 pb-4">
+        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2">
           <FilterIcon className="h-4 w-4" />
           <span>Prüfungsteil:</span>
         </div>
@@ -80,7 +86,7 @@ export default function RedemittelMasterList() {
             key={sec}
             onClick={() => setSelectedSection(sec)}
             className={cn(
-              'px-3 py-1 rounded-full text-xs font-semibold border transition-all flex-shrink-0',
+              'px-3 py-1 rounded-full text-xs font-semibold border transition-all',
               selectedSection === sec
                 ? 'bg-primary text-white border-primary'
                 : 'bg-surface text-foreground border-border hover:border-primary/20'
@@ -92,77 +98,86 @@ export default function RedemittelMasterList() {
       </div>
 
       {/* Render Lists */}
-      <div className="space-y-8">
-        {/* Connectors (if applicable) */}
-        {(selectedSection === 'all' || selectedSection === 'connectors') && filteredConnectors.length > 0 && (
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-primary border-b border-border/10 pb-2">
-              Konnektoren & Übergänge
-            </h3>
-            <div className="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
-              <table className="min-w-full divide-y divide-border/10">
-                <thead className="bg-surface-hover/30 text-xs font-semibold text-muted tracking-wider text-left uppercase">
-                  <tr>
-                    <th scope="col" className="px-6 py-3">Konnektor</th>
-                    <th scope="col" className="px-6 py-3">Bedeutung</th>
-                    <th scope="col" className="px-6 py-3">Typ</th>
-                    <th scope="col" className="px-6 py-3">Verbposition</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/10 text-sm">
-                  {filteredConnectors.map((c, idx) => (
-                    <tr key={idx} className="hover:bg-surface-hover/20">
-                      <td className="px-6 py-4 font-bold text-foreground">{c.de}</td>
-                      <td className="px-6 py-4 text-muted">{c.id}</td>
-                      <td className="px-6 py-4">
-                        <span className={cn(
-                          'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider',
-                          c.type === 'kausal' && 'bg-orange-100 text-orange-800 dark:bg-orange-950/20 dark:text-orange-400',
-                          c.type === 'kontrast' && 'bg-red-100 text-red-800 dark:bg-red-950/20 dark:text-red-400',
-                          c.type === 'zusatz' && 'bg-blue-100 text-blue-800 dark:bg-blue-950/20 dark:text-blue-400',
-                          c.type === 'schluss' && 'bg-purple-100 text-purple-800 dark:bg-purple-950/20 dark:text-purple-400'
-                        )}>
-                          {c.type}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-muted font-mono text-xs">{c.verbPosition || 'Normal'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Regular Redemittel */}
-        {filteredRedemittel.length > 0 ? (
-          <div className="space-y-4">
-            {selectedSection === 'all' && (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={selectedSection + '-' + search}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.22 }}
+          className="space-y-8"
+        >
+          {/* Connectors (if applicable) */}
+          {(selectedSection === 'all' || selectedSection === 'connectors') && filteredConnectors.length > 0 && (
+            <div className="space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-primary border-b border-border/10 pb-2">
-                Prüfungsausdrücke
+                Konnektoren & Übergänge
               </h3>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredRedemittel.map((r) => (
-                <RedemittelCard
-                  key={r.id}
-                  id={r.id}
-                  de={r.de}
-                  idTranslation={r.id_translation}
-                  isMastered={redemittelMastered.includes(r.id)}
-                  onToggleMastered={() => markRedemittelMastered(r.id)}
-                />
-              ))}
+              <div className="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
+                <table className="min-w-full divide-y divide-border/10">
+                  <thead className="bg-surface-hover/30 text-xs font-semibold text-muted tracking-wider text-left uppercase">
+                    <tr>
+                      <th scope="col" className="px-6 py-3">Konnektor</th>
+                      <th scope="col" className="px-6 py-3">Bedeutung</th>
+                      <th scope="col" className="px-6 py-3">Typ</th>
+                      <th scope="col" className="px-6 py-3">Verbposition</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/10 text-sm">
+                    {filteredConnectors.map((c, idx) => (
+                      <tr key={idx} className="hover:bg-surface-hover/20">
+                        <td className="px-6 py-4 font-bold text-foreground">{c.de}</td>
+                        <td className="px-6 py-4 text-muted">{c.id}</td>
+                        <td className="px-6 py-4">
+                          <span className={cn(
+                            'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider',
+                            c.type === 'kausal' && 'bg-orange-100 text-orange-800 dark:bg-orange-950/20 dark:text-orange-400',
+                            c.type === 'kontrast' && 'bg-red-100 text-red-800 dark:bg-red-950/20 dark:text-red-400',
+                            c.type === 'zusatz' && 'bg-blue-100 text-blue-800 dark:bg-blue-950/20 dark:text-blue-400',
+                            c.type === 'schluss' && 'bg-purple-100 text-purple-800 dark:bg-purple-950/20 dark:text-purple-400'
+                          )}>
+                            {c.type}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-muted font-mono text-xs">{c.verbPosition || 'Normal'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        ) : (
-          selectedSection !== 'connectors' && (
-            <div className="text-center py-12 bg-surface border border-border rounded-2xl">
-              <p className="text-muted text-sm">Keine Redemittel gefunden.</p>
+          )}
+
+          {/* Regular Redemittel */}
+          {filteredRedemittel.length > 0 ? (
+            <div className="space-y-4">
+              {selectedSection === 'all' && (
+                <h3 className="text-xs font-bold uppercase tracking-wider text-primary border-b border-border/10 pb-2">
+                  Prüfungsausdrücke
+                </h3>
+              )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredRedemittel.map((r) => (
+                  <RedemittelCard
+                    key={r.id}
+                    id={r.id}
+                    de={r.de}
+                    idTranslation={r.id_translation}
+                    isMastered={redemittelMastered.includes(r.id)}
+                    onToggleMastered={() => markRedemittelMastered(r.id)}
+                  />
+                ))}
+              </div>
             </div>
-          )
-        )}
-      </div>
-    </div>
+          ) : (
+            selectedSection !== 'connectors' && (
+              <div className="text-center py-12 bg-surface border border-border rounded-2xl">
+                <p className="text-muted text-sm">Keine Redemittel gefunden.</p>
+              </div>
+            )
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
   );
 }

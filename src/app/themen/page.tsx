@@ -61,9 +61,9 @@ export default function ThemenExplorer() {
         <SearchBar value={search} onChange={setSearch} placeholder="Nach Thema suchen..." />
       </div>
 
-      {/* Category filters */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-4 mb-6 border-b border-border/10 scrollbar-none">
-        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2 flex-shrink-0">
+      {/* Category filters - Wrapped to prevent cut-off elements on desktop/mobile */}
+      <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-border/10 pb-4">
+        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2">
           <FilterIcon className="h-4 w-4" />
           <span>Kategorie:</span>
         </div>
@@ -73,7 +73,7 @@ export default function ThemenExplorer() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border flex-shrink-0 ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
                 isActive
                   ? 'bg-primary text-white border-primary'
                   : 'bg-surface text-foreground border-border hover:border-primary/20'

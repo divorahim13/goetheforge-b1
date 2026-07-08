@@ -149,9 +149,9 @@ export default function WortschatzTrainer() {
         <SearchBar value={search} onChange={setSearch} placeholder="Nach Vokabel suchen..." />
       </div>
 
-      {/* Categories scroll area */}
-      <div className="flex items-center space-x-2 overflow-x-auto pb-4 mb-6 border-b border-border/10 scrollbar-none">
-        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2 flex-shrink-0">
+      {/* Categories scroll area - Wrapped to prevent cut-off elements on desktop/mobile */}
+      <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-border/10 pb-4">
+        <div className="flex items-center space-x-1.5 text-muted text-xs font-semibold mr-2">
           <FilterIcon className="h-4 w-4" />
           <span>Themenbereich:</span>
         </div>
@@ -163,7 +163,7 @@ export default function WortschatzTrainer() {
               setFlashcardIdx(0);
             }}
             className={cn(
-              'px-3 py-1 rounded-full text-xs font-semibold border transition-all flex-shrink-0',
+              'px-3 py-1 rounded-full text-xs font-semibold border transition-all',
               selectedCategory === cat
                 ? 'bg-primary text-white border-primary'
                 : 'bg-surface text-foreground border-border hover:border-primary/20'

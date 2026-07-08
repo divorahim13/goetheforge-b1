@@ -10,7 +10,6 @@ import {
   ListIcon,
   FlashcardIcon,
   FilterIcon,
-  VolumeIcon,
   CheckCircleIcon,
   RefreshIcon
 } from '@/components/ui/icons';
@@ -71,15 +70,6 @@ export default function WortschatzTrainer() {
     if (flashcardIdx > 0) {
       setFlashcardIdx((i) => i - 1);
       setIsFlipped(false);
-    }
-  };
-
-  const speak = (word: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'de-DE';
-      window.speechSynthesis.speak(utterance);
     }
   };
 
@@ -218,13 +208,7 @@ export default function WortschatzTrainer() {
                       <td className="px-6 py-4 text-muted">
                         {v.id}
                       </td>
-                      <td className="px-6 py-4 text-right flex justify-end items-center space-x-1.5">
-                        <button
-                          onClick={() => speak(v.de)}
-                          className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-border/20 transition-all opacity-0 group-hover:opacity-100"
-                        >
-                          <VolumeIcon className="h-4 w-4" />
-                        </button>
+                      <td className="px-6 py-4 text-right flex justify-end items-center">
                         <button
                           onClick={() => handleToggleMastered(v.de)}
                           className={cn(
@@ -289,7 +273,6 @@ export default function WortschatzTrainer() {
                 }
                 isFlipped={isFlipped}
                 onFlip={() => setIsFlipped((f) => !f)}
-                onSpeakFront={() => speak(currentVocab.de)}
                 className="mb-8"
               />
 

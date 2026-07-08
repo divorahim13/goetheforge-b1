@@ -1,7 +1,9 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
 
-@theme inline {
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: #1D9E75;
@@ -13,7 +15,7 @@
   --color-surface: #FFFFFF;
   --color-surface-hover: #f0eee9;
   --color-border: #e5e2dc;
-  --color-muted: #8a8680;
+  --color-muted: #5c5752;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
@@ -32,8 +34,11 @@
   --color-surface: #252220;
   --color-surface-hover: #302d2a;
   --color-border: #3d3a36;
-  --color-muted: #9a9590;
+  --color-muted: #aaa59f;
   --color-primary-light: #1a3d30;
+  --color-der: #4fa3e3;
+  --color-die: #f06292;
+  --color-das: #81c784;
 }
 
 body {

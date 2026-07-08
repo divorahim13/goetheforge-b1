@@ -36,15 +36,6 @@ export default function SprechenTeil3() {
     }
   };
 
-  const speak = (text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      window.speechSynthesis.speak(utterance);
-    }
-  };
-
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
       <Link
@@ -94,7 +85,6 @@ export default function SprechenTeil3() {
             }
             isFlipped={isFlipped}
             onFlip={() => setIsFlipped((f) => !f)}
-            onSpeakFront={() => speak(currentRedemittel.de)}
             className="mb-6"
           />
         )}

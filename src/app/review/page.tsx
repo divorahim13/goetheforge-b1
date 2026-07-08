@@ -13,7 +13,6 @@ import {
   BrainIcon,
   CheckCircleIcon,
   FireIcon,
-  VolumeIcon,
   RefreshIcon
 } from '@/components/ui/icons';
 
@@ -39,7 +38,7 @@ export default function ReviewSession() {
   const currentReview = dueItems[currentIdx];
 
   const getReviewContent = () => {
-    if (!currentReview) return { front: '', back: '', label: '', speakText: '' };
+    if (!currentReview) return { front: '', back: '', label: '' };
 
     if (currentReview.type === 'theme') {
       const t = themes.find((item) => item.id.toString() === currentReview.itemId);
@@ -58,7 +57,6 @@ export default function ReviewSession() {
           </div>
         ) : '',
         label: 'Thema argumentieren',
-        speakText: t ? t.titleDe : '',
       };
     }
 
@@ -68,7 +66,6 @@ export default function ReviewSession() {
         front: r ? `Redemittel Bedeutung: "${r.id_translation}"` : 'Ungültiges Redemittel',
         back: r ? r.de : '',
         label: 'Ausdruck übersetzen',
-        speakText: r ? r.de : '',
       };
     }
 
@@ -99,7 +96,6 @@ export default function ReviewSession() {
           </div>
         ) : '',
         label: 'Deutsche Vokabel + Artikel nennen',
-        speakText: v ? v.de : '',
       };
     }
 
@@ -109,11 +105,10 @@ export default function ReviewSession() {
         front: t ? `Halte deine Kurzpräsentation zu: "${t.titleDe}" (Folie 1-5 im Kopf planen)` : 'Ungültiger Vortrag',
         back: 'Sprich 3-4 Minuten laut über Einleitung, persönliche Erfahrung, Situation in Indonesien, Vor/Nachteile und Schluss.',
         label: 'Kurzvortrag halten (Teil 2)',
-        speakText: t ? t.titleDe : '',
       };
     }
 
-    return { front: '', back: '', label: '', speakText: '' };
+    return { front: '', back: '', label: '' };
   };
 
   const handleRating = (quality: 0 | 1 | 2 | 3) => {
@@ -125,15 +120,6 @@ export default function ReviewSession() {
       setCurrentIdx((i) => i + 1);
     } else {
       setIsFinished(true);
-    }
-  };
-
-  const speak = (text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      window.speechSynthesis.speak(utterance);
     }
   };
 
@@ -193,7 +179,6 @@ export default function ReviewSession() {
             }
             isFlipped={isFlipped}
             onFlip={() => setIsFlipped((f) => !f)}
-            onSpeakFront={info.speakText ? () => speak(info.speakText) : undefined}
             className="mb-8"
           />
 

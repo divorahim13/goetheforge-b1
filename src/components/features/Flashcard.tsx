@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { VolumeIcon } from '../ui/icons';
 
 interface FlashcardProps {
   front: React.ReactNode;
@@ -10,8 +9,6 @@ interface FlashcardProps {
   isFlipped?: boolean;
   onFlip?: () => void;
   className?: string;
-  onSpeakFront?: () => void;
-  onSpeakBack?: () => void;
 }
 
 export function Flashcard({
@@ -20,8 +17,6 @@ export function Flashcard({
   isFlipped = false,
   onFlip,
   className,
-  onSpeakFront,
-  onSpeakBack,
 }: FlashcardProps) {
   const [internalFlipped, setInternalFlipped] = useState(false);
 
@@ -53,40 +48,16 @@ export function Flashcard({
           <div className="flex-1 flex items-center justify-center">
             {front}
           </div>
-          {onSpeakFront && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onSpeakFront();
-              }}
-              className="absolute bottom-4 right-4 p-2 rounded-lg text-muted hover:text-foreground hover:bg-border/20 transition-all"
-              title="Aussprache anhören"
-            >
-              <VolumeIcon className="h-5 w-5" />
-            </button>
-          )}
           <span className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs text-muted font-medium">
             Klicken zum Umdrehen
           </span>
         </div>
 
         {/* Back */}
-        <div className="flip-card-back absolute inset-0 flex flex-col items-center justify-center p-6 text-center select-none rounded-2xl bg-surface-hover/30">
+        <div className="flip-card-back absolute inset-0 flex flex-col items-center justify-center p-6 text-center select-none rounded-2xl bg-surface-hover">
           <div className="flex-1 flex items-center justify-center">
             {back}
           </div>
-          {onSpeakBack && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onSpeakBack();
-              }}
-              className="absolute bottom-4 right-4 p-2 rounded-lg text-muted hover:text-foreground hover:bg-border/20 transition-all"
-              title="Aussprache anhören"
-            >
-              <VolumeIcon className="h-5 w-5" />
-            </button>
-          )}
           <span className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs text-muted font-medium">
             Klicken zum Umdrehen
           </span>

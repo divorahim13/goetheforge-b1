@@ -2,7 +2,7 @@
 
 import { useAppStore } from '@/store/useAppStore';
 import { cn } from '@/lib/utils';
-import { CheckCircleIcon, VolumeIcon } from '../ui/icons';
+import { CheckCircleIcon } from '../ui/icons';
 
 interface RedemittelCardProps {
   de: string;
@@ -20,16 +20,6 @@ export function RedemittelCard({
   onToggleMastered,
 }: RedemittelCardProps) {
   const showTranslations = useAppStore((s) => s.showTranslations);
-
-  const speak = (text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      // Cancel any ongoing speech
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      window.speechSynthesis.speak(utterance);
-    }
-  };
 
   return (
     <div
@@ -49,13 +39,6 @@ export function RedemittelCard({
         )}
       </div>
       <div className="flex items-center space-x-2 flex-shrink-0">
-        <button
-          onClick={() => speak(de)}
-          title="Aussprache anhören"
-          className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-border/20 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-        >
-          <VolumeIcon className="h-4 w-4" />
-        </button>
         {onToggleMastered && (
           <button
             onClick={onToggleMastered}

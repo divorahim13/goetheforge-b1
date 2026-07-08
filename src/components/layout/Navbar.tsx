@@ -47,7 +47,7 @@ export function Navbar() {
   return (
     <>
       {/* Desktop Top Nav */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-surface/80 backdrop-blur-xl border-b border-border">
+      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-surface border-b border-border shadow-sm">
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
@@ -145,7 +145,7 @@ export function Navbar() {
       </header>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 h-16 bg-surface/90 backdrop-blur-xl border-t border-border">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 h-16 bg-surface border-t border-border shadow-lg">
         <div className="h-full grid grid-cols-5 items-center px-2">
           {[navLinks[0], navLinks[1], navLinks[2], navLinks[3], navLinks[6]].map((link) => {
             const Icon = link.icon;
@@ -154,12 +154,12 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex flex-col items-center gap-0.5 py-1 transition-colors ${
-                  active ? 'text-primary' : 'text-muted'
+                className={`flex flex-col items-center justify-center gap-1 py-1 transition-all duration-200 ${
+                  active ? 'text-primary font-semibold' : 'text-muted hover:text-foreground'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium">{link.label}</span>
+                <Icon className="w-5 h-5 transition-transform duration-200 active:scale-95" />
+                <span className="text-[10px] tracking-wide font-medium">{link.label}</span>
               </Link>
             );
           })}

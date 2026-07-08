@@ -14,6 +14,7 @@ import {
   RefreshIcon
 } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function WortschatzTrainer() {
   const { vocabMastered, markVocabMastered, showTranslations } = useAppStore();
@@ -78,7 +79,12 @@ export default function WortschatzTrainer() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-5xl mx-auto px-4 py-8"
+    >
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
@@ -169,153 +175,182 @@ export default function WortschatzTrainer() {
       </div>
 
       {/* Mode Render */}
-      {mode === 'list' ? (
-        /* List mode: 2-column table Deutsch | Indonesia */
-        <div className="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm">
-          <table className="min-w-full divide-y divide-border/10">
-            <thead className="bg-surface-hover/30 text-xs font-semibold text-muted tracking-wider text-left uppercase">
-              <tr>
-                <th scope="col" className="px-6 py-3">Deutsch</th>
-                <th scope="col" className="px-6 py-3">Indonesisch</th>
-                <th scope="col" className="px-6 py-3 w-28 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/10 text-sm">
-              {filteredVocab.length > 0 ? (
-                filteredVocab.map((v, idx) => {
-                  const mastered = vocabMastered.includes(v.de);
-                  return (
-                    <tr key={idx} className="hover:bg-surface-hover/20 transition-all group">
-                      <td className="px-6 py-4 font-semibold text-foreground">
-                        {v.article && (
-                          <span className={cn(
-                            'mr-2 font-mono text-[10px] uppercase px-1.5 py-0.5 rounded border font-bold',
-                            v.article === 'der' && 'text-der bg-der/5 border-der/10',
-                            v.article === 'die' && 'text-die bg-die/5 border-die/10',
-                            v.article === 'das' && 'text-das bg-das/5 border-das/10'
-                          )}>
-                            {v.article}
-                          </span>
-                        )}
-                        <span className={cn(
-                          v.article === 'der' && 'text-der',
-                          v.article === 'die' && 'text-die',
-                          v.article === 'das' && 'text-das'
-                        )}>
-                          {v.de}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-muted">
-                        {v.id}
-                      </td>
-                      <td className="px-6 py-4 text-right flex justify-end items-center">
-                        <button
-                          onClick={() => handleToggleMastered(v.de)}
-                          className={cn(
-                            'p-1.5 rounded-lg border transition-all',
-                            mastered
-                              ? 'bg-primary text-white border-primary'
-                              : 'border-border text-muted hover:text-primary hover:border-primary/20'
-                          )}
-                        >
-                          <CheckCircleIcon className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
+      <AnimatePresence mode="wait">
+        {mode === 'list' ? (
+          /* List mode: 2-column table Deutsch | Indonesia */
+          <motion.div
+            key="list"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.25 }}
+            className="bg-surface border border-border rounded-2xl overflow-hidden shadow-sm"
+          >
+            <table className="min-w-full divide-y divide-border/10">
+              <thead className="bg-surface-hover/30 text-xs font-semibold text-muted tracking-wider text-left uppercase">
                 <tr>
-                  <td colSpan={3} className="px-6 py-12 text-center text-muted">
-                    Keine Vokabeln gefunden.
-                  </td>
+                  <th scope="col" className="px-6 py-3">Deutsch</th>
+                  <th scope="col" className="px-6 py-3">Indonesisch</th>
+                  <th scope="col" className="px-6 py-3 w-28 text-right">Status</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        /* Flashcard mode */
-        <div className="flex flex-col items-center justify-center py-6">
-          {currentVocab ? (
-            <>
-              <Flashcard
-                front={
-                  <div className="flex flex-col items-center justify-center p-6">
-                    <span className={cn(
-                      'text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-4 border',
-                      currentVocab.article === 'der' && 'text-der bg-der/10 border-der/20',
-                      currentVocab.article === 'die' && 'text-die bg-die/10 border-die/20',
-                      currentVocab.article === 'das' && 'text-das bg-das/10 border-das/20',
-                      !currentVocab.article && 'text-primary bg-primary/10 border-primary/20'
-                    )}>
-                      {currentVocab.article || 'Vokabel'}
-                    </span>
-                    <p className={cn(
-                      'text-xl md:text-2xl font-extrabold max-w-md leading-normal tracking-tight',
-                      currentVocab.article === 'der' && 'text-der',
-                      currentVocab.article === 'die' && 'text-die',
-                      currentVocab.article === 'das' && 'text-das'
-                    )}>
-                      {currentVocab.de}
-                    </p>
-                  </div>
-                }
-                back={
-                  <div className="flex flex-col items-center justify-center p-6">
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-4">
-                      Indonesisch
-                    </span>
-                    <p className="text-lg md:text-xl text-foreground max-w-md font-bold leading-normal">
-                      {currentVocab.id}
-                    </p>
-                  </div>
-                }
-                isFlipped={isFlipped}
-                onFlip={() => setIsFlipped((f) => !f)}
-                className="mb-8"
-              />
+              </thead>
+              <tbody className="divide-y divide-border/10 text-sm">
+                {filteredVocab.length > 0 ? (
+                  filteredVocab.map((v, idx) => {
+                    const mastered = vocabMastered.includes(v.de);
+                    return (
+                      <tr key={idx} className="hover:bg-surface-hover/20 transition-all group">
+                        <td className="px-6 py-4 font-semibold text-foreground">
+                          {v.article && (
+                            <span className={cn(
+                              'mr-2 font-mono text-[10px] uppercase px-1.5 py-0.5 rounded border font-bold',
+                              v.article === 'der' && 'text-der bg-der/5 border-der/10',
+                              v.article === 'die' && 'text-die bg-die/5 border-die/10',
+                              v.article === 'das' && 'text-das bg-das/5 border-das/10'
+                            )}>
+                              {v.article}
+                            </span>
+                          )}
+                          <span className={cn(
+                            v.article === 'der' && 'text-der',
+                            v.article === 'die' && 'text-die',
+                            v.article === 'das' && 'text-das'
+                          )}>
+                            {v.de}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-muted">
+                          {v.id}
+                        </td>
+                        <td className="px-6 py-4 text-right flex justify-end items-center">
+                          <button
+                            onClick={() => handleToggleMastered(v.de)}
+                            className={cn(
+                              'p-1.5 rounded-lg border transition-all',
+                              mastered
+                                ? 'bg-primary text-white border-primary'
+                                : 'border-border text-muted hover:text-primary hover:border-primary/20'
+                            )}
+                          >
+                            <CheckCircleIcon className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-12 text-center text-muted">
+                      Keine Vokabeln gefunden.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </motion.div>
+        ) : (
+          /* Flashcard mode */
+          <motion.div
+            key="flashcard"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.25 }}
+            className="flex flex-col items-center justify-center py-6 w-full"
+          >
+            {currentVocab ? (
+              <>
+                <div className="w-full max-w-lg aspect-[5/3] relative overflow-hidden mb-8 rounded-2xl shadow-md border border-border">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={flashcardIdx}
+                      initial={{ opacity: 0, x: 45 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -45 }}
+                      transition={{ type: 'spring', stiffness: 280, damping: 25 }}
+                      className="absolute inset-0"
+                    >
+                      <Flashcard
+                        front={
+                          <div className="flex flex-col items-center justify-center p-6">
+                            <span className={cn(
+                              'text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-4 border',
+                              currentVocab.article === 'der' && 'text-der bg-der/10 border-der/20',
+                              currentVocab.article === 'die' && 'text-die bg-die/10 border-die/20',
+                              currentVocab.article === 'das' && 'text-das bg-das/10 border-das/20',
+                              !currentVocab.article && 'text-primary bg-primary/10 border-primary/20'
+                            )}>
+                              {currentVocab.article || 'Vokabel'}
+                            </span>
+                            <p className={cn(
+                              'text-xl md:text-2xl font-extrabold max-w-md leading-normal tracking-tight',
+                              currentVocab.article === 'der' && 'text-der',
+                              currentVocab.article === 'die' && 'text-die',
+                              currentVocab.article === 'das' && 'text-das'
+                            )}>
+                              {currentVocab.de}
+                            </p>
+                          </div>
+                        }
+                        back={
+                          <div className="flex flex-col items-center justify-center p-6">
+                            <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-4">
+                              Indonesisch
+                            </span>
+                            <p className="text-lg md:text-xl text-foreground max-w-md font-bold leading-normal">
+                              {currentVocab.id}
+                            </p>
+                          </div>
+                        }
+                        isFlipped={isFlipped}
+                        onFlip={() => setIsFlipped((f) => !f)}
+                        className="w-full h-full"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
 
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={handlePrev}
-                  disabled={flashcardIdx === 0}
-                  className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
-                >
-                  Zurück
-                </button>
-                <button
-                  onClick={() => handleToggleMastered(currentVocab.de)}
-                  className={cn(
-                    'px-4 py-2 border text-xs md:text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5',
-                    vocabMastered.includes(currentVocab.de)
-                      ? 'bg-primary/10 text-primary border-primary/20'
-                      : 'border-border bg-surface text-muted hover:text-primary hover:border-primary/20'
-                  )}
-                >
-                  <CheckCircleIcon className="h-4.5 w-4.5" />
-                  <span>{vocabMastered.includes(currentVocab.de) ? 'Gelernt' : 'Als gelernt markieren'}</span>
-                </button>
-                <button
-                  onClick={handleNext}
-                  disabled={flashcardIdx === filteredVocab.length - 1}
-                  className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
-                >
-                  Weiter
-                </button>
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={handlePrev}
+                    disabled={flashcardIdx === 0}
+                    className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
+                  >
+                    Zurück
+                  </button>
+                  <button
+                    onClick={() => handleToggleMastered(currentVocab.de)}
+                    className={cn(
+                      'px-4 py-2 border text-xs md:text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5',
+                      vocabMastered.includes(currentVocab.de)
+                        ? 'bg-primary/10 text-primary border-primary/20'
+                        : 'border-border bg-surface text-muted hover:text-primary hover:border-primary/20'
+                    )}
+                  >
+                    <CheckCircleIcon className="h-4.5 w-4.5" />
+                    <span>{vocabMastered.includes(currentVocab.de) ? 'Gelernt' : 'Als gelernt markieren'}</span>
+                  </button>
+                  <button
+                    onClick={handleNext}
+                    disabled={flashcardIdx === filteredVocab.length - 1}
+                    className="px-4 py-2 border border-border bg-surface text-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-surface-hover transition-all disabled:opacity-50"
+                  >
+                    Weiter
+                  </button>
+                </div>
+
+                <span className="text-xs text-muted font-semibold mt-4">
+                  Vokabel {flashcardIdx + 1} von {filteredVocab.length}
+                </span>
+              </>
+            ) : (
+              <div className="text-center py-16 bg-surface border border-border rounded-2xl w-full max-w-lg">
+                <p className="text-muted text-sm">Keine Vokabeln vorhanden.</p>
               </div>
-
-              <span className="text-xs text-muted font-semibold mt-4">
-                Vokabel {flashcardIdx + 1} von {filteredVocab.length}
-              </span>
-            </>
-          ) : (
-            <div className="text-center py-16 bg-surface border border-border rounded-2xl w-full max-w-lg">
-              <p className="text-muted text-sm">Keine Vokabeln vorhanden.</p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

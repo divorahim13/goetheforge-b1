@@ -19,6 +19,22 @@ import {
 import { themes } from '@/data/themes';
 import { allRedemittel } from '@/data/redemittel';
 import { vocabulary } from '@/data/vocabulary';
+import { motion } from 'framer-motion';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 15 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 100, damping: 16 } },
+};
 
 export default function Dashboard() {
   const {
@@ -94,7 +110,12 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-5xl mx-auto px-4 py-8"
+    >
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 border-b border-border/10 pb-6">
         <div>
@@ -195,31 +216,38 @@ export default function Dashboard() {
       <h2 className="text-lg md:text-xl font-bold text-foreground mb-4">
         Lernmodule
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10"
+      >
         {modules.map((m) => (
-          <Link key={m.title} href={m.href} className="block">
-            <div className="bg-surface border border-border p-5 rounded-2xl shadow-sm hover-lift h-full flex flex-col justify-between">
-              <div>
-                <div className={`p-2.5 w-fit rounded-xl ${m.color} mb-4`}>
-                  <m.icon className="h-6 w-6" />
+          <motion.div variants={itemVariants} key={m.title} className="h-full">
+            <Link href={m.href} className="block h-full">
+              <div className="bg-surface border border-border p-5 rounded-2xl shadow-sm hover-lift h-full flex flex-col justify-between">
+                <div>
+                  <div className={`p-2.5 w-fit rounded-xl ${m.color} mb-4`}>
+                    <m.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="font-bold text-foreground text-base md:text-lg mb-1 leading-snug">
+                    {m.title}
+                  </h3>
+                  <p className="text-muted text-xs md:text-sm leading-relaxed mb-4">
+                    {m.description}
+                  </p>
                 </div>
-                <h3 className="font-bold text-foreground text-base md:text-lg mb-1 leading-snug">
-                  {m.title}
-                </h3>
-                <p className="text-muted text-xs md:text-sm leading-relaxed mb-4">
-                  {m.description}
-                </p>
+                <div className="border-t border-border/10 pt-3 flex justify-between items-center text-xs font-semibold text-primary">
+                  <span>Lernstand</span>
+                  <span className="bg-border/20 px-2 py-0.5 rounded text-foreground">
+                    {m.progress}
+                  </span>
+                </div>
               </div>
-              <div className="border-t border-border/10 pt-3 flex justify-between items-center text-xs font-semibold text-primary">
-                <span>Lernstand</span>
-                <span className="bg-border/20 px-2 py-0.5 rounded text-foreground">
-                  {m.progress}
-                </span>
-              </div>
-            </div>
-          </Link>
+            </Link>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Science Panel */}
       <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
@@ -246,6 +274,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

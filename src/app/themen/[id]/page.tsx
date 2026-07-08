@@ -10,6 +10,7 @@ import { QuizMode } from '@/components/features/QuizMode';
 import {
   ArrowLeftIcon,
   CheckCircleIcon,
+  XCircleIcon,
   BrainIcon,
   InfoIcon,
 } from '@/components/ui/icons';
@@ -196,7 +197,7 @@ export default function ThemeDetail({ params }: PageProps) {
           {/* Vorteile */}
           <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
             <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-600 flex items-center mb-4 border-b border-border/10 pb-3">
-              <span className="mr-1.5">✅</span> Vorteile (Pro)
+              <CheckCircleIcon className="h-4 w-4 mr-1.5 text-emerald-600" /> Vorteile (Pro)
             </h3>
             {pros.length > 0 ? (
               <div className="space-y-4">
@@ -217,7 +218,7 @@ export default function ThemeDetail({ params }: PageProps) {
           {/* Nachteile */}
           <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
             <h3 className="text-sm font-bold uppercase tracking-wider text-red-600 flex items-center mb-4 border-b border-border/10 pb-3">
-              <span className="mr-1.5">❌</span> Nachteile (Contra)
+              <XCircleIcon className="h-4 w-4 mr-1.5 text-red-600" /> Nachteile (Contra)
             </h3>
             {cons.length > 0 ? (
               <div className="space-y-4">

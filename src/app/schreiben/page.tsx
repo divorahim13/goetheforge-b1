@@ -7,6 +7,7 @@ import { letterTopics, formalTopics } from '@/data/scenarios';
 import { RedemittelCard } from '@/components/features/RedemittelCard';
 import { PenIcon, BookOpenIcon, CheckCircleIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SchreibenModule() {
   const { redemittelMastered, markRedemittelMastered } = useAppStore();
@@ -92,7 +93,12 @@ export default function SchreibenModule() {
   const currentGroups = getGroupedRedemittel(activeTab);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-5xl mx-auto px-4 py-8"
+    >
       <div className="mb-8 border-b border-border/10 pb-6">
         <h1 className="text-xl md:text-2xl font-extrabold text-foreground tracking-tight">
           Schreiben (Modul schriftliche Prüfung)
@@ -133,126 +139,135 @@ export default function SchreibenModule() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left side: Redemittel lists */}
-        <div className="lg:col-span-2 space-y-6">
-          {Object.entries(currentGroups).map(([groupTitle, list]) => (
-            <div key={groupTitle} className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-primary border-b border-border/10 pb-2">
-                {groupTitle}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.22 }}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+        >
+          {/* Left side: Redemittel lists */}
+          <div className="lg:col-span-2 space-y-6">
+            {Object.entries(currentGroups).map(([groupTitle, list]) => (
+              <div key={groupTitle} className="space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-primary border-b border-border/10 pb-2">
+                  {groupTitle}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {list.map((r) => (
+                    <RedemittelCard
+                      key={r.id}
+                      id={r.id}
+                      de={r.de}
+                      idTranslation={r.id_translation}
+                      isMastered={redemittelMastered.includes(r.id)}
+                      onToggleMastered={() => markRedemittelMastered(r.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Right side: Example topics & writing prompts */}
+          <div className="space-y-6">
+            <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
+              <h3 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 border-b border-border/10 pb-2 flex items-center">
+                <PenIcon className="h-4.5 w-4.5 mr-2 text-primary" />
+                Prüfungstipps & Struktur
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {list.map((r) => (
-                  <RedemittelCard
-                    key={r.id}
-                    id={r.id}
-                    de={r.de}
-                    idTranslation={r.id_translation}
-                    isMastered={redemittelMastered.includes(r.id)}
-                    onToggleMastered={() => markRedemittelMastered(r.id)}
-                  />
-                ))}
+              <div className="text-xs text-muted leading-relaxed space-y-3">
+                {activeTab === 'teil1' && (
+                  <>
+                    <p>
+                      <strong>Ziel:</strong> Schreibe eine informelle E-Mail (~80 Wörter) an einen Freund.
+                    </p>
+                    <p>
+                      <strong>Struktur:</strong>
+                    </p>
+                    <ol className="list-decimal pl-4 space-y-1">
+                      <li>Anrede (z.B. Lieber Peter, / Liebe Anna,)</li>
+                      <li>Einleitung (z.B. Wie geht es dir?)</li>
+                      <li>Hauptteil (Beschreibe das Ereignis/Problem)</li>
+                      <li>Vorschlag (Schlage ein Treffen vor)</li>
+                      <li>Schluss (Schreib mir bald!)</li>
+                      <li>Gruß (z.B. Viele Grüße,)</li>
+                    </ol>
+                  </>
+                )}
+                {activeTab === 'teil2' && (
+                  <>
+                    <p>
+                      <strong>Ziel:</strong> Schreibe deine Meinung (~80 Wörter) zu einem kontroversen Thema in einem Blog/Forum.
+                    </p>
+                    <p>
+                      <strong>Tipps:</strong>
+                    </p>
+                    <ul className="list-disc pl-4 space-y-1">
+                      <li>Beziehe Stellung zu der anderen Meinung.</li>
+                      <li>Nutze Konnektoren wie <em>obwohl</em>, <em>weil</em> und <em>zwar... aber...</em>.</li>
+                      <li>Begründe deine Meinung mit guten Argumenten.</li>
+                    </ul>
+                  </>
+                )}
+                {activeTab === 'teil3' && (
+                  <>
+                    <p>
+                      <strong>Ziel:</strong> Schreibe eine formelle E-Mail (~40 Wörter) z.B. eine Entschuldigung für einen Deutschkurs.
+                    </p>
+                    <p>
+                      <strong>Struktur:</strong>
+                    </p>
+                    <ol className="list-decimal pl-4 space-y-1">
+                      <li>Formelle Anrede (z.B. Sehr geehrte Frau Müller,)</li>
+                      <li>Grund (z.B. Ich schreibe Ihnen, weil...)</li>
+                      <li>Höfliche Entschuldigung (z.B. Es tut mir leid...)</li>
+                      <li>Schluss/Bitte (z.B. Ich hoffe auf Ihr Verständnis.)</li>
+                      <li>Formeller Gruß (Mit freundlichen Grüßen,)</li>
+                    </ol>
+                  </>
+                )}
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* Right side: Example topics & writing prompts */}
-        <div className="space-y-6">
-          <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
-            <h3 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 border-b border-border/10 pb-2 flex items-center">
-              <PenIcon className="h-4.5 w-4.5 mr-2 text-primary" />
-              Prüfungstipps & Struktur
-            </h3>
-            <div className="text-xs text-muted leading-relaxed space-y-3">
-              {activeTab === 'teil1' && (
-                <>
-                  <p>
-                    <strong>Ziel:</strong> Schreibe eine informelle E-Mail (~80 Wörter) an einen Freund.
-                  </p>
-                  <p>
-                    <strong>Struktur:</strong>
-                  </p>
-                  <ol className="list-decimal pl-4 space-y-1">
-                    <li>Anrede (z.B. Lieber Peter, / Liebe Anna,)</li>
-                    <li>Einleitung (z.B. Wie geht es dir?)</li>
-                    <li>Hauptteil (Beschreibe das Ereignis/Problem)</li>
-                    <li>Vorschlag (Schlage ein Treffen vor)</li>
-                    <li>Schluss (Schreib mir bald!)</li>
-                    <li>Gruß (z.B. Viele Grüße,)</li>
-                  </ol>
-                </>
-              )}
-              {activeTab === 'teil2' && (
-                <>
-                  <p>
-                    <strong>Ziel:</strong> Schreibe deine Meinung (~80 Wörter) zu einem kontroversen Thema in einem Blog/Forum.
-                  </p>
-                  <p>
-                    <strong>Tipps:</strong>
-                  </p>
-                  <ul className="list-disc pl-4 space-y-1">
-                    <li>Beziehe Stellung zu der anderen Meinung.</li>
-                    <li>Nutze Konnektoren wie <em>obwohl</em>, <em>weil</em> und <em>zwar... aber...</em>.</li>
-                    <li>Begründe deine Meinung mit guten Argumenten.</li>
-                  </ul>
-                </>
-              )}
-              {activeTab === 'teil3' && (
-                <>
-                  <p>
-                    <strong>Ziel:</strong> Schreibe eine formelle E-Mail (~40 Wörter) z.B. eine Entschuldigung für einen Deutschkurs.
-                  </p>
-                  <p>
-                    <strong>Struktur:</strong>
-                  </p>
-                  <ol className="list-decimal pl-4 space-y-1">
-                    <li>Formelle Anrede (z.B. Sehr geehrte Frau Müller,)</li>
-                    <li>Grund (z.B. Ich schreibe Ihnen, weil...)</li>
-                    <li>Höfliche Entschuldigung (z.B. Es tut mir leid...)</li>
-                    <li>Schluss/Bitte (z.B. Ich hoffe auf Ihr Verständnis.)</li>
-                    <li>Formeller Gruß (Mit freundlichen Grüßen,)</li>
-                  </ol>
-                </>
-              )}
+            <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
+              <h3 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 border-b border-border/10 pb-2 flex items-center">
+                <BookOpenIcon className="h-4.5 w-4.5 mr-2 text-primary" />
+                Musteraufgaben & Themen
+              </h3>
+              <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
+                {activeTab === 'teil1' &&
+                  letterTopics.map((topic) => (
+                    <div key={topic.id} className="border-b border-border/10 pb-3 last:border-0 last:pb-0">
+                      <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
+                        Aufgabe {topic.id}
+                      </span>
+                      <h4 className="font-semibold text-foreground text-sm mt-1">{topic.topic}</h4>
+                      <p className="text-muted text-xs mt-1 leading-normal italic">{topic.mainContent}</p>
+                    </div>
+                  ))}
+                {activeTab === 'teil3' &&
+                  formalTopics.map((topic) => (
+                    <div key={topic.id} className="border-b border-border/10 pb-3 last:border-0 last:pb-0">
+                      <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
+                        Aufgabe {topic.id}
+                      </span>
+                      <h4 className="font-semibold text-foreground text-sm mt-1">{topic.topic}</h4>
+                      <p className="text-muted text-xs mt-1 leading-normal italic">{topic.content}</p>
+                    </div>
+                  ))}
+                {activeTab === 'teil2' && (
+                  <div className="text-xs text-muted">
+                    Siehe den <strong>Themen Explorer</strong> für detaillierte Pro- & Contra-Argumente aller 67 Themen. Jeder dieser Argumente dient als Muster für Teil 2 Stellungnahmen.
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-
-          <div className="bg-surface border border-border p-6 rounded-2xl shadow-sm">
-            <h3 className="text-xs font-bold text-muted uppercase tracking-wider mb-4 border-b border-border/10 pb-2 flex items-center">
-              <BookOpenIcon className="h-4.5 w-4.5 mr-2 text-primary" />
-              Musteraufgaben & Themen
-            </h3>
-            <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-              {activeTab === 'teil1' &&
-                letterTopics.map((topic) => (
-                  <div key={topic.id} className="border-b border-border/10 pb-3 last:border-0 last:pb-0">
-                    <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
-                      Aufgabe {topic.id}
-                    </span>
-                    <h4 className="font-semibold text-foreground text-sm mt-1">{topic.topic}</h4>
-                    <p className="text-muted text-xs mt-1 leading-normal italic">{topic.mainContent}</p>
-                  </div>
-                ))}
-              {activeTab === 'teil3' &&
-                formalTopics.map((topic) => (
-                  <div key={topic.id} className="border-b border-border/10 pb-3 last:border-0 last:pb-0">
-                    <span className="text-[10px] font-bold text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
-                      Aufgabe {topic.id}
-                    </span>
-                    <h4 className="font-semibold text-foreground text-sm mt-1">{topic.topic}</h4>
-                    <p className="text-muted text-xs mt-1 leading-normal italic">{topic.content}</p>
-                  </div>
-                ))}
-              {activeTab === 'teil2' && (
-                <div className="text-xs text-muted">
-                  Siehe den <strong>Themen Explorer</strong> für detaillierte Pro- & Contra-Argumente aller 67 Themen. Jeder dieser Argumente dient als Muster für Teil 2 Stellungnahmen.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
   );
 }

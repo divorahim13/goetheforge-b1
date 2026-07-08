@@ -7,6 +7,7 @@ import { sprechenTeil3 } from '@/data/redemittel';
 import { Flashcard } from '@/components/features/Flashcard';
 import { ArrowLeftIcon, CheckCircleIcon, FlashcardIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SprechenTeil3() {
   const { showTranslations, redemittelMastered, markRedemittelMastered } = useAppStore();
@@ -37,7 +38,12 @@ export default function SprechenTeil3() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-5xl mx-auto px-4 py-8"
+    >
       <Link
         href="/sprechen"
         className="flex items-center space-x-1.5 text-muted hover:text-foreground text-xs md:text-sm font-semibold mb-6 transition-all"
@@ -62,31 +68,44 @@ export default function SprechenTeil3() {
         </h2>
 
         {currentRedemittel && (
-          <Flashcard
-            front={
-              <div className="flex flex-col items-center justify-center p-6">
-                <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
-                  Deutsch
-                </span>
-                <p className="text-lg md:text-xl font-bold text-foreground max-w-md leading-relaxed">
-                  {currentRedemittel.de}
-                </p>
-              </div>
-            }
-            back={
-              <div className="flex flex-col items-center justify-center p-6">
-                <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
-                  Indonesisch
-                </span>
-                <p className="text-base md:text-lg text-foreground max-w-md leading-relaxed">
-                  {currentRedemittel.id_translation}
-                </p>
-              </div>
-            }
-            isFlipped={isFlipped}
-            onFlip={() => setIsFlipped((f) => !f)}
-            className="mb-6"
-          />
+          <div className="w-full max-w-lg aspect-[5/3] relative overflow-hidden mb-6 rounded-2xl shadow-md border border-border">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentCardIdx}
+                initial={{ opacity: 0, x: 45 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -45 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 25 }}
+                className="absolute inset-0"
+              >
+                <Flashcard
+                  front={
+                    <div className="flex flex-col items-center justify-center p-6">
+                      <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
+                        Deutsch
+                      </span>
+                      <p className="text-lg md:text-xl font-bold text-foreground max-w-md leading-relaxed">
+                        {currentRedemittel.de}
+                      </p>
+                    </div>
+                  }
+                  back={
+                    <div className="flex flex-col items-center justify-center p-6">
+                      <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2.5 py-0.5 rounded-full mb-3">
+                        Indonesisch
+                      </span>
+                      <p className="text-base md:text-lg text-foreground max-w-md leading-relaxed">
+                        {currentRedemittel.id_translation}
+                      </p>
+                    </div>
+                  }
+                  isFlipped={isFlipped}
+                  onFlip={() => setIsFlipped((f) => !f)}
+                  className="w-full h-full"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         )}
 
         <div className="flex items-center space-x-3">
@@ -118,6 +137,6 @@ export default function SprechenTeil3() {
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

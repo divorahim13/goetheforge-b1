@@ -100,7 +100,7 @@ export default function RedemittelMasterList() {
       {/* Render Lists */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={selectedSection + '-' + search}
+          key={selectedSection}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}

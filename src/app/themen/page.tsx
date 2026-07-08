@@ -89,14 +89,14 @@ export default function ThemenExplorer() {
       <AnimatePresence mode="popLayout">
         {filteredThemes.length > 0 ? (
           <motion.div
-            key={selectedCategory + '-' + search}
+            key={selectedCategory}
             variants={containerVariants}
             initial="hidden"
             animate="show"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {filteredThemes.map((t) => (
-              <motion.div variants={itemVariants} key={t.id} layout className="h-full">
+              <motion.div variants={itemVariants} key={t.id} className="h-full">
                 <ThemeCard
                   id={t.id}
                   titleDe={t.titleDe}
